@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   titulo:
-    name: titulo
+    name: Título do PR
     runs-on: ubuntu-latest
     steps:
       - name: Conferir Conventional Commits
@@ -22,24 +22,36 @@ jobs:
           fi
 
   segredos:
-    name: segredos
+    name: Segredos
     runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSAO: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Instalar o gitleaks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$GITLEAKS_VERSAO" -R gitleaks/gitleaks -p "gitleaks_${GITLEAKS_VERSAO}_linux_x64.tar.gz" -O gitleaks.tar.gz
+          echo "$GITLEAKS_SHA256  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz -C "$RUNNER_TEMP" gitleaks
       - name: Procurar segredos nos commits do PR
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
-            git --log-opts="$BASE..HEAD" --redact -v /repo
+          "$RUNNER_TEMP/gitleaks" git --log-opts="$BASE..HEAD" --redact -v .
 
   dependencias:
-    name: dependencias
+    name: Dependências
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Revisar dependências
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
