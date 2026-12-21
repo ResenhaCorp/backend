@@ -14,7 +14,8 @@ Orientação para agentes de IA (e pessoas) neste repositório. As regras gerais
 
 - Branch curta a partir da `develop`; PR para a `develop`. Nunca push direto na `develop` nem na `main`.
 - Commits e título do PR em Conventional Commits, português, infinitivo: `feat(palpite): calcular pontos`.
-- Nomes do domínio em português; teste com nome em português descrevendo a regra.
+- Código em inglês (nomes, arquivos, campos da API); português só no texto para o usuário e no nome dos testes.
+- Siga o `docs/convencoes-de-codigo.md` deste repositório.
 - Rodar lint, tipos, build e testes antes de abrir o PR. O SonarQube exige 80% de cobertura no código novo.
 - Nenhum segredo no repositório, nem em exemplo ou teste.
 
