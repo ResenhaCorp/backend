@@ -1,0 +1,10 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "cron"
+      cronjob: "0 9 1,11,21 * *"
+      timezone: "America/Sao_Paulo"
+    commit-message:
+      prefix: "ci"
