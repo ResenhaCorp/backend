@@ -1,0 +1,17 @@
+name: Promoção
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  cards:
+    name: Cards
+    if: github.event.pull_request.merged && github.event.pull_request.head.ref == 'develop'
+    uses: ResenhaCorp/.github/.github/workflows/promocao.yml@main
+    secrets:
+      PROJETO_TOKEN: ${{ secrets.PROJETO_TOKEN }}
