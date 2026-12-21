@@ -3,16 +3,6 @@
 Orientação para agentes de IA (e pessoas) neste repositório. As regras gerais estão no
 [CONTRIBUTING da organização](https://github.com/ResenhaCorp/.github/blob/main/CONTRIBUTING.md).
 
-## Onde estão as decisões
-
-O repositório privado [`docs`](https://github.com/ResenhaCorp/docs) é a fonte das regras do
-produto e da arquitetura. Leia antes de mudar comportamento:
-- `CONTEXT.md`: glossário do domínio. Use esses nomes no código.
-- `docs/adr/`: decisões numeradas. A citação "ADR 0074" aponta para lá.
-- `docs/system-design.md` e `docs/arquitetura.md`: visão geral do sistema.
-
-Regra nova ou mudança de arquitetura entra primeiro como ADR no `docs`.
-
 ## Stack
 
 - Go (`api` e `worker`), `openapi.yaml`, migrações e e-mails em React Email.
