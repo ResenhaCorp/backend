@@ -1,0 +1,20 @@
+name: Deploy
+
+on:
+  push:
+    branches: [develop]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend
+    uses: ResenhaCorp/.github/.github/workflows/deploy-compose.yml@main
+    permissions:
+      contents: read
+      packages: write
+    with:
+      ambiente: ${{ github.ref_type == 'tag' && 'producao' || 'homologacao' }}
+    secrets: inherit
