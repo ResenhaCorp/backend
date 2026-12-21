@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: Go
+    uses: ResenhaCorp/.github/.github/workflows/go.yml@main
+
+  sonar:
+    name: SonarQube
+    needs: go
+    uses: ResenhaCorp/.github/.github/workflows/sonar.yml@main
+    with:
+      argumentos: -Dsonar.go.coverage.reportPaths=coverage.out -Dsonar.exclusions=**/*_test.go -Dsonar.tests=. -Dsonar.test.inclusions=**/*_test.go
+    secrets: inherit
