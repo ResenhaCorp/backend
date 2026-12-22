@@ -14,7 +14,7 @@ jobs:
     uses: ResenhaCorp/.github/.github/workflows/go.yml@main
 
   sonar:
-    name: SonarQube
+    name: Sonar
     needs: go
     uses: ResenhaCorp/.github/.github/workflows/sonar.yml@main
     with:

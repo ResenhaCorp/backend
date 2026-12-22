@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   backend:
-    name: Backend
+    name: Deploy
     uses: ResenhaCorp/.github/.github/workflows/deploy-compose.yml@main
     permissions:
       contents: read
