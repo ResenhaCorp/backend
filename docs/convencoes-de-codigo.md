@@ -39,6 +39,25 @@ migrations/              # goose, um arquivo por mudança, com o módulo no nome
 - Permissão e dono do recurso são conferidos no handler. O service assume que quem chamou
   pode.
 
+```go
+func (h *Handler) DeleteReview(ctx context.Context, req apigen.DeleteReviewRequestObject) (apigen.DeleteReviewResponseObject, error) {
+	review, err := h.service.Get(ctx, req.ReviewId)
+	if errors.Is(err, ErrReviewNotFound) {
+		return apigen.DeleteReview404JSONResponse{Message: "Resenha não encontrada."}, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get review %s: %w", req.ReviewId, err)
+	}
+	if review.AccountID != session.AccountID(ctx) {
+		return apigen.DeleteReview403JSONResponse{Message: "Só quem escreveu pode apagar a Resenha."}, nil
+	}
+	if err := h.service.Delete(ctx, review.ID); err != nil {
+		return nil, fmt.Errorf("delete review %s: %w", review.ID, err)
+	}
+	return apigen.DeleteReview204Response{}, nil
+}
+```
+
 ## Erros
 
 | O chamador precisa reconhecer o erro? | Mensagem | Use |
@@ -52,6 +71,28 @@ migrations/              # goose, um arquivo por mudança, com o módulo no nome
 - Mensagem em minúsculo e sem ponto final.
 - Trate o erro uma vez só: ou loga, ou devolve, nunca os dois.
 - Nada de `panic` fora do `main`.
+
+```go
+var (
+	ErrReviewNotFound      = errors.New("review not found")
+	ErrReviewAlreadyExists = errors.New("review already exists")
+	ErrInvalidMatchRating  = errors.New("invalid match rating")
+)
+
+func (s *Service) Create(ctx context.Context, in CreateInput) (Review, error) {
+	if !isValidMatchRating(in.MatchRating) {
+		return Review{}, ErrInvalidMatchRating
+	}
+	review, err := s.queries.InsertReview(ctx, in.toParams())
+	if isUniqueViolation(err) {
+		return Review{}, ErrReviewAlreadyExists
+	}
+	if err != nil {
+		return Review{}, fmt.Errorf("insert review: %w", err)
+	}
+	return fromRow(review), nil
+}
+```
 
 ## Estilo
 
@@ -76,7 +117,40 @@ migrations/              # goose, um arquivo por mudança, com o módulo no nome
 - Testes em tabela com `t.Run`. O nome do caso vem em português e descreve a regra:
   `t.Run("calcula 3 pontos quando acerta o placar", ...)`.
 - Limpe recursos com `t.Cleanup`, não com `defer`.
-- O arquivo fica ao lado do código: `prediction_service_test.go`.
+- O arquivo fica ao lado do código: `review_service_test.go`.
+
+```go
+func TestIsValidMatchRating(t *testing.T) {
+	tests := []struct {
+		name   string
+		rating float64
+		want   bool
+	}{
+		{"aceita meia estrela", 0.5, true},
+		{"aceita cinco estrelas", 5, true},
+		{"aceita nota em meios", 3.5, true},
+		{"recusa zero", 0, false},
+		{"recusa acima de cinco", 5.5, false},
+		{"recusa nota fora dos meios", 3.2, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, isValidMatchRating(tt.rating))
+		})
+	}
+}
+
+func TestCreateRecusaSegundaResenhaDaMesmaPartida(t *testing.T) {
+	service := newTestService(t)
+	input := CreateInput{AccountID: "a1", MatchID: "m1", MatchRating: 4}
+
+	_, err := service.Create(context.Background(), input)
+	require.NoError(t, err)
+
+	_, err = service.Create(context.Background(), input)
+	assert.ErrorIs(t, err, ErrReviewAlreadyExists)
+}
+```
 
 ## Comandos
 
