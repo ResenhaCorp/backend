@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   cards:
-    name: Cards
+    name: Kanban
     if: github.event.pull_request.merged && github.event.pull_request.head.ref == 'develop'
     uses: ResenhaCorp/.github/.github/workflows/promocao.yml@main
     secrets:
