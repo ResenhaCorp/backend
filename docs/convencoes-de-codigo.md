@@ -37,7 +37,7 @@ migrations/              # goose, um arquivo por mudança, com o módulo no nome
 - O handler implementa a interface strict gerada do `openapi.yaml` (oapi-codegen + `net/http`).
 - Mudou a rota? Primeiro o `openapi.yaml`, depois `go generate`, depois o handler.
 - A documentação da API é o [Scalar](https://github.com/scalar/scalar), lendo o mesmo
-  `openapi.yaml`. Não existe outra descrição da API para manter.
+  `openapi.yaml`, em `/docs`. Só a homologação serve essa rota; em produção ela não existe.
 - Permissão e dono do recurso são conferidos no handler. O service assume que quem chamou
   pode.
 
