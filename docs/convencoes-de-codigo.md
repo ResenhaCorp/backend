@@ -154,6 +154,15 @@ func TestCreateRecusaSegundaResenhaDaMesmaPartida(t *testing.T) {
 }
 ```
 
+## Deploy
+
+- A `api` escuta na porta 8080 do container. O `deploy/compose.yml` liga essa porta à da
+  VM de cada ambiente (`deploy/<ambiente>.vars`).
+- A configuração entra por variável de ambiente. Segredo entra por arquivo: a variável
+  termina em `_FILE` e aponta para `/run/secrets/<nome>` (ex.: `DB_PASSWORD_FILE`).
+- Segredo novo: crie `APP_<NOME>` no ambiente do GitHub e declare `<nome>` em minúsculo nos
+  `secrets` do `deploy/compose.yml`.
+
 ## Comandos
 
 ```

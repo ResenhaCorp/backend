@@ -9,19 +9,12 @@ permissions:
   contents: read
 
 jobs:
-  homologacao:
-    name: Homologação
-    if: github.ref_type == 'branch'
-    uses: ResenhaCorp/.github/.github/workflows/deploy-railway.yml@main
-    secrets: inherit
-
-  producao:
-    name: Produção
-    if: github.ref_type == 'tag'
+  backend:
+    name: Backend
     uses: ResenhaCorp/.github/.github/workflows/deploy-compose.yml@main
     permissions:
       contents: read
       packages: write
     with:
-      ambiente: producao
+      ambiente: ${{ github.ref_type == 'tag' && 'producao' || 'homologacao' }}
     secrets: inherit
