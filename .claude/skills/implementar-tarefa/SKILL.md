@@ -35,7 +35,7 @@ git fetch origin && git switch -c feat/<resumo> origin/develop
 Classifique cada linha de "Critérios de teste":
 
 - Critério de regra: teste unitário (teste em tabela com `t.Run`, ao lado do código (`<module>_service_test.go`)), com o nome igual ao critério.
-- Critério que descreve o que a pessoa vê na web ou no app não se testa aqui: é do `frontend` (skill `teste-de-tela`) ou do `mobile` (skill `fluxo-maestro`). Avise na issue que essa parte fica para lá.
+- Critério que descreve o que a pessoa vê na web ou no app não se testa aqui: é do `frontend` (skill `teste-de-tela`) ou do `mobile` (skill `implementar-tarefa` de lá). Avise na issue que essa parte fica para lá.
 - Rode e confirme que falham pelo motivo certo.
 - **Nunca afrouxe um critério para o teste passar.** Se o critério estiver errado, pare e pergunte.
 
